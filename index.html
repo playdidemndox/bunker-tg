@@ -1,0 +1,574 @@
+
+# Создаём Mini App HTML
+mini_app_html = '''<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Бункер</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        :root {
+            --tg-bg: var(--tg-theme-bg-color, #0a0a0a);
+            --tg-text: var(--tg-theme-text-color, #ffffff);
+            --tg-hint: var(--tg-theme-hint-color, #999999);
+            --tg-link: var(--tg-theme-link-color, #ff3d3d);
+            --tg-button: var(--tg-theme-button-color, #ff3d3d);
+            --tg-button-text: var(--tg-theme-button-text-color, #ffffff);
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--tg-bg);
+            color: var(--tg-text);
+            min-height: 100vh;
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+        
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #ff3d3d, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: var(--tg-hint);
+            font-size: 0.9rem;
+            margin-bottom: 32px;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary {
+            background: var(--tg-button);
+            color: var(--tg-button-text);
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: var(--tg-text);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+        
+        .input {
+            width: 100%;
+            padding: 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: var(--tg-text);
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+        
+        .input:focus {
+            outline: none;
+            border-color: var(--tg-link);
+        }
+        
+        .code-display {
+            background: rgba(255,61,61,0.1);
+            border: 2px dashed rgba(255,61,61,0.3);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .code-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--tg-link);
+            letter-spacing: 0.2em;
+            font-family: monospace;
+        }
+        
+        .players-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+        
+        .player-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .player-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .game-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .game-card.revealed {
+            border-color: #22c55e;
+            background: rgba(34,197,94,0.05);
+        }
+        
+        .chat-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--tg-bg);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 12px 16px;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            color: var(--tg-text);
+        }
+        
+        .chat-send {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--tg-button);
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <!-- Главное меню -->
+    <div class="screen active" id="menuScreen">
+        <h1>🔥 БУНКЕР</h1>
+        <p class="subtitle">Апокалиптическая игра на выживание</p>
+        
+        <div class="card">
+            <p style="color: var(--tg-hint); line-height: 1.6; margin-bottom: 20px;">
+                Катастрофа наступила. Только бункер спасёт вас. 
+                Убедите других, что вы достойны выжить!
+            </p>
+            
+            <button class="btn btn-primary" onclick="showCreate()">Создать игру</button>
+            <button class="btn btn-secondary" onclick="showJoin()">Присоединиться</button>
+        </div>
+    </div>
+    
+    <!-- Создание комнаты -->
+    <div class="screen" id="createScreen">
+        <h1>Создать игру</h1>
+        <p class="subtitle">Настройте параметры</p>
+        
+        <div class="card">
+            <input type="text" class="input" id="createName" placeholder="Ваше имя" maxlength="20">
+            <input type="number" class="input" id="maxPlayers" value="6" min="2" max="10" placeholder="Макс. игроков">
+            
+            <button class="btn btn-primary" onclick="createRoom()">Создать комнату</button>
+            <button class="btn btn-secondary" onclick="showScreen('menuScreen')">Назад</button>
+        </div>
+    </div>
+    
+    <!-- Присоединение -->
+    <div class="screen" id="joinScreen">
+        <h1>Присоединиться</h1>
+        <p class="subtitle">Введите код комнаты</p>
+        
+        <div class="card">
+            <input type="text" class="input" id="joinName" placeholder="Ваше имя" maxlength="20">
+            <input type="text" class="input" id="roomCode" placeholder="Код (4 символа)" maxlength="4" 
+                   style="text-transform: uppercase; text-align: center; font-size: 1.5rem; letter-spacing: 0.5em;">
+            
+            <button class="btn btn-primary" onclick="joinRoom()">Войти</button>
+            <button class="btn btn-secondary" onclick="showScreen('menuScreen')">Назад</button>
+        </div>
+    </div>
+    
+    <!-- Лобби -->
+    <div class="screen" id="lobbyScreen">
+        <h1>Лобби</h1>
+        <p class="subtitle">Ожидание игроков</p>
+        
+        <div class="code-display">
+            <div style="color: var(--tg-hint); font-size: 0.8rem; margin-bottom: 8px;">КОД КОМНАТЫ</div>
+            <div class="code-value" id="lobbyCode">----</div>
+        </div>
+        
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <span style="color: var(--tg-hint);">Игроки:</span>
+                <span id="playerCount" style="font-weight: 700;">1/6</span>
+            </div>
+            <div class="players-list" id="playersList"></div>
+        </div>
+        
+        <button class="btn btn-primary" id="startBtn" onclick="startGame()" disabled>Начать игру</button>
+        <button class="btn btn-secondary" onclick="leaveRoom()">Выйти</button>
+    </div>
+    
+    <!-- Игра -->
+    <div class="screen" id="gameScreen">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h1 style="font-size: 1.5rem; margin: 0;">Раунд <span id="roundNum">1</span></h1>
+            <span id="phaseName" style="color: var(--tg-hint);">Открытие</span>
+        </div>
+        
+        <div id="myCards"></div>
+        
+        <div class="card" style="margin-top: 20px;">
+            <h3 style="margin-bottom: 12px;">Другие игроки</h3>
+            <div id="otherPlayers"></div>
+        </div>
+        
+        <button class="btn btn-primary" id="actionBtn" onclick="doAction()">Открыть карту</button>
+    </div>
+    
+    <!-- Чат -->
+    <div class="chat-container hidden" id="chatBox">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Сообщение...">
+        <button class="chat-send" onclick="sendChat()">➤</button>
+    </div>
+
+    <script>
+        // Инициализация Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.ready();
+        
+        // Данные пользователя из Telegram
+        const user = tg.initDataUnsafe.user;
+        const userId = user?.id?.toString() || 'test_' + Math.random().toString(36).substr(2, 9);
+        const userName = user?.first_name || 'Игрок';
+        
+        // Состояние игры
+        let gameState = null;
+        let roomId = null;
+        let isHost = false;
+        let updateInterval = null;
+        
+        // Показать экран
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+        
+        function showCreate() {
+            document.getElementById('createName').value = userName;
+            showScreen('createScreen');
+        }
+        
+        function showJoin() {
+            document.getElementById('joinName').value = userName;
+            showScreen('joinScreen');
+        }
+        
+        // Создание комнаты
+        async function createRoom() {
+            const name = document.getElementById('createName').value.trim();
+            const maxPlayers = parseInt(document.getElementById('maxPlayers').value);
+            
+            if (!name) {
+                tg.showAlert('Введите имя!');
+                return;
+            }
+            
+            // Отправляем данные боту
+            tg.sendData(JSON.stringify({
+                action: 'create_room',
+                payload: { name, maxPlayers }
+            }));
+            
+            // Показываем загрузку
+            tg.showProgress(true);
+        }
+        
+        // Присоединение
+        async function joinRoom() {
+            const name = document.getElementById('joinName').value.trim();
+            const code = document.getElementById('roomCode').value.toUpperCase();
+            
+            if (!name || code.length !== 4) {
+                tg.showAlert('Введите имя и код!');
+                return;
+            }
+            
+            roomId = code;
+            
+            tg.sendData(JSON.stringify({
+                action: 'join_room',
+                roomId: code,
+                payload: { name }
+            }));
+            
+            tg.showProgress(true);
+        }
+        
+        // Получение данных от бота
+        tg.onEvent('web_app_data', (data) => {
+            tg.showProgress(false);
+            
+            try {
+                const msg = JSON.parse(data.data);
+                handleBotMessage(msg);
+            } catch(e) {
+                console.error('Ошибка:', e);
+            }
+        });
+        
+        // Альтернативный способ - через HTTP polling
+        async function checkUpdates() {
+            if (!roomId) return;
+            
+            try {
+                const res = await fetch(`/api/room/${roomId}`);
+                const data = await res.json();
+                
+                if (data.success) {
+                    gameState = data.gameState;
+                    updateUI();
+                }
+            } catch(e) {
+                console.log('Ошибка обновления:', e);
+            }
+        }
+        
+        function handleBotMessage(msg) {
+            switch(msg.type) {
+                case 'room_created':
+                    roomId = msg.roomId;
+                    gameState = msg.gameState;
+                    isHost = true;
+                    showLobby();
+                    startPolling();
+                    break;
+                    
+                case 'joined':
+                    gameState = msg.gameState;
+                    isHost = false;
+                    showLobby();
+                    startPolling();
+                    break;
+                    
+                case 'game_started':
+                    gameState = msg.gameState;
+                    showGame();
+                    break;
+                    
+                case 'error':
+                    tg.showAlert(msg.message);
+                    break;
+                    
+                case 'state_update':
+                    gameState = msg.gameState;
+                    updateUI();
+                    break;
+            }
+        }
+        
+        function startPolling() {
+            updateInterval = setInterval(checkUpdates, 2000);
+        }
+        
+        function showLobby() {
+            showScreen('lobbyScreen');
+            document.getElementById('lobbyCode').textContent = roomId;
+            document.getElementById('chatBox').classList.remove('hidden');
+            updateUI();
+        }
+        
+        function showGame() {
+            showScreen('gameScreen');
+            document.getElementById('chatBox').classList.remove('hidden');
+            updateUI();
+        }
+        
+        function updateUI() {
+            if (!gameState) return;
+            
+            // Обновляем список игроков
+            const players = Object.values(gameState.players);
+            document.getElementById('playerCount').textContent = `${players.length}/${gameState.maxPlayers}`;
+            
+            const list = document.getElementById('playersList');
+            list.innerHTML = players.map(p => `
+                <div class="player-card">
+                    <div class="player-avatar" style="background: ${getColor(p.name)};">${p.name[0]}</div>
+                    <div style="font-size: 0.9rem;">${p.name}</div>
+                    ${p.isHost ? '<div style="font-size: 0.7rem; color: #f59e0b;">👑 ХОСТ</div>' : ''}
+                </div>
+            `).join('');
+            
+            // Кнопка старта
+            if (isHost) {
+                const btn = document.getElementById('startBtn');
+                btn.disabled = players.length < 2;
+                btn.style.opacity = players.length < 2 ? '0.5' : '1';
+            } else {
+                document.getElementById('startBtn').style.display = 'none';
+            }
+            
+            // Если игра началась
+            if (gameState.status === 'playing') {
+                updateGameUI();
+            }
+        }
+        
+        function updateGameUI() {
+            document.getElementById('roundNum').textContent = gameState.round;
+            
+            // Мои карты
+            const myPlayer = gameState.players[userId];
+            if (myPlayer?.cards) {
+                const revealed = gameState.revealedCards?.[userId] || [];
+                
+                document.getElementById('myCards').innerHTML = `
+                    <div class="game-card revealed">
+                        <div style="color: var(--tg-hint); font-size: 0.8rem; margin-bottom: 4px;">ПРОФЕССИЯ</div>
+                        <div style="font-size: 1.3rem; margin-bottom: 4px;">${myPlayer.cards.profession.icon}</div>
+                        <div style="font-weight: 700;">${myPlayer.cards.profession.title}</div>
+                        <div style="color: var(--tg-hint); font-size: 0.9rem;">${myPlayer.cards.profession.desc}</div>
+                    </div>
+                    <div class="game-card ${revealed.includes('health') ? 'revealed' : ''}">
+                        <div style="color: var(--tg-hint); font-size: 0.8rem; margin-bottom: 4px;">ЗДОРОВЬЕ</div>
+                        ${revealed.includes('health') ? `
+                            <div style="font-size: 1.3rem; margin-bottom: 4px;">${myPlayer.cards.health.icon}</div>
+                            <div style="font-weight: 700;">${myPlayer.cards.health.title}</div>
+                        ` : '<div style="color: var(--tg-hint);">Скрыто</div>'}
+                    </div>
+                `;
+            }
+        }
+        
+        function startGame() {
+            tg.sendData(JSON.stringify({
+                action: 'start_game',
+                roomId: roomId
+            }));
+        }
+        
+        function doAction() {
+            // Открыть карту или голосовать
+            tg.sendData(JSON.stringify({
+                action: 'reveal_card',
+                roomId: roomId,
+                payload: { card: 'health' }
+            }));
+        }
+        
+        function sendChat() {
+            const text = document.getElementById('chatInput').value.trim();
+            if (!text) return;
+            
+            tg.sendData(JSON.stringify({
+                action: 'send_message',
+                roomId: roomId,
+                payload: { name: userName, text }
+            }));
+            
+            document.getElementById('chatInput').value = '';
+        }
+        
+        function leaveRoom() {
+            if (updateInterval) clearInterval(updateInterval);
+            roomId = null;
+            gameState = null;
+            showScreen('menuScreen');
+            document.getElementById('chatBox').classList.add('hidden');
+        }
+        
+        function getColor(name) {
+            const colors = ['#ff3d3d', '#22c55e', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899'];
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return colors[Math.abs(hash) % colors.length];
+        }
+        
+        // Обработка ввода кода
+        document.getElementById('roomCode')?.addEventListener('input', (e) => {
+            e.target.value = e.target.value.toUpperCase();
+        });
+        
+        // Enter в чате
+        document.getElementById('chatInput')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendChat();
+        });
+    </script>
+</body>
+</html>'''
+
+with open('/mnt/kimi/output/bunker-telegram-bot/public/index.html', 'w', encoding='utf-8') as f:
+    f.write(mini_app_html)
+
+print("✅ Mini App HTML создан")
